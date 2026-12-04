@@ -46,17 +46,17 @@ const ApprovedHook:React.FC=()=>{
   return (
     <AbsoluteFill style={{
       display:"flex",alignItems:"center",justifyContent:"center",
-      padding:"0 72px",pointerEvents:"none",opacity
+      padding:"0 38px",pointerEvents:"none",opacity
     }}>
       <div style={{
         width:"100%",color:"#FFFFFF",textAlign:"center",
         fontFamily:'Arial, "Noto Sans", "Noto Color Emoji", sans-serif',
-        fontSize:68,fontWeight:800,lineHeight:1.26,
+        fontSize:60,fontWeight:800,lineHeight:1.26,
         letterSpacing:"-0.8px",
         textShadow:"0 3px 5px rgba(0,0,0,0.85), 0 0 16px rgba(0,0,0,0.55)"
       }}>
-        <div>¿Venías a dar lecciones?</div>
-        <div style={{marginTop:16}}>Pues hoy te toca aprender. 😏</div>
+        <div style={{whiteSpace:"nowrap"}}>¿Venías a dar lecciones?</div>
+        <div style={{marginTop:16,whiteSpace:"nowrap"}}>Pues hoy te toca aprender. 😏</div>
       </div>
     </AbsoluteFill>
   );
