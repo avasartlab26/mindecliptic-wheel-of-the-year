@@ -3,39 +3,45 @@ import {AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame
 
 /**
  * Ava Clairmont / Yo Daba Clase / Short 2
- * Scene order is LOCKED: dancing stage -> dancing studio -> dancing square -> SEATED FAN FINALE.
- * Duration: 15s at 30fps = 450 frames; 9:16. No added text, no audio.
- * Frame overlap uses 0.6s smooth eased dissolves (not cuts or speed ramps).
+ * 15s, 30fps, 9:16. LOCKED order: stage -> studio -> nighttime square -> seated fan.
+ * CLEAN CINEMATIC SOFT-EDGE WIPES instead of doubled-face crossfades.
+ * There is never more than one visible person at any given pixel.
+ * No generated text, no soundtrack. Exact original motion at 1x speed.
  */
-const FPS = 30;
-const DISSOLVE = 22;
-type Scene = {file: string; from: number; to: number; first?: boolean; last?: boolean};
-const scenes: Scene[] = [
-  {file: "opening.mp4", from: 0, to: 113, first: true},
-  {file: "studio.mp4", from: 91, to: 216},
-  {file: "night.mp4", from: 194, to: 324},
-  {file: "fan.mp4", from: 302, to: 450, last: true},
+const WIPE_FRAMES = 20;
+const scenes = [
+  {file:"opening.mp4", from:0, to:115, direction:"ltr" as const},
+  {file:"studio.mp4", from:95, to:221, direction:"rtl" as const},
+  {file:"night.mp4", from:201, to:322, direction:"ltr" as const},
+  {file:"fan.mp4", from:302, to:450, direction:"rtl" as const},
 ];
+type Scene = typeof scenes[number];
 
-const SceneLayer: React.FC<{scene: Scene}> = ({scene}) => {
-  const frame = useCurrentFrame(); // Sequence-local current frame
-  const len = scene.to - scene.from;
-  const ease = Easing.inOut(Easing.cubic);
-  const fadeIn = scene.first ? 1 : interpolate(frame, [0, DISSOLVE], [0, 1], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
-  const fadeOut = scene.last ? 1 : interpolate(frame, [len - DISSOLVE, len], [1, 0], {extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease});
-  // Hold 1:1 motion timing: do not speed up / stretch source performances.
+const SceneLayer: React.FC<{scene:Scene, first:boolean}> = ({scene,first}) => {
+  const localFrame = useCurrentFrame();
+  const wipe = first ? 1 : interpolate(localFrame,[0,WIPE_FRAMES],[0,1],{
+    easing:Easing.inOut(Easing.cubic),
+    extrapolateLeft:"clamp",extrapolateRight:"clamp",
+  });
+  const edge = -15+130*wipe;
+  const direction=scene.direction==="rtl"?"to left":"to right";
+  const mask= first ? undefined : `linear-gradient(${direction}, black ${edge-6}%, transparent ${edge+6}%)`;
   return (
-    <AbsoluteFill style={{opacity: Math.min(fadeIn, fadeOut), overflow:"hidden", backgroundColor:"#170911"}}>
-      <Video src={staticFile(scene.file)} muted volume={0} style={{width:"100%", height:"100%", objectFit:"cover"}} />
+    <AbsoluteFill style={{
+      overflow:"hidden",backgroundColor:"#16070d",
+      maskImage:mask,WebkitMaskImage:mask
+    }}>
+      <Video src={staticFile(scene.file)} muted volume={0}
+        style={{height:"100%",width:"100%",objectFit:"cover"}}/>
     </AbsoluteFill>
   );
 };
 
-export const YoDabaClaseShort2: React.FC = () => (
-  <AbsoluteFill style={{backgroundColor:"#170911"}}>
-    {scenes.map(scene => (
-      <Sequence key={scene.file} from={scene.from} durationInFrames={scene.to - scene.from} layout="none">
-        <SceneLayer scene={scene}/>
+export const YoDabaClaseShort2:React.FC=()=>(
+  <AbsoluteFill style={{backgroundColor:"#16070d"}}>
+    {scenes.map((scene,i)=>(
+      <Sequence key={scene.file} from={scene.from} durationInFrames={scene.to-scene.from} layout="none">
+        <SceneLayer scene={scene} first={i===0}/>
       </Sequence>
     ))}
   </AbsoluteFill>
