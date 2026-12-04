@@ -6,7 +6,7 @@ import {AbsoluteFill, Easing, interpolate, Sequence, staticFile, useCurrentFrame
  * 15s, 30fps, 9:16. LOCKED order: stage -> studio -> nighttime square -> seated fan.
  * CLEAN CINEMATIC SOFT-EDGE WIPES instead of doubled-face crossfades.
  * There is never more than one visible person at any given pixel.
- * No generated text, no soundtrack. Exact original motion at 1x speed.
+ * Approved centered Spanish hook appears from 1s to 10s; no soundtrack. Exact original motion at 1x speed.
  */
 const WIPE_FRAMES = 20;
 const scenes = [
@@ -37,6 +37,31 @@ const SceneLayer: React.FC<{scene:Scene, first:boolean}> = ({scene,first}) => {
   );
 };
 
+const ApprovedHook:React.FC=()=>{
+  const frame=useCurrentFrame();
+  const opacity=interpolate(frame,[0,12,258,270],[0,1,1,0],{
+    extrapolateLeft:"clamp",extrapolateRight:"clamp",
+    easing:Easing.inOut(Easing.cubic),
+  });
+  return (
+    <AbsoluteFill style={{
+      display:"flex",alignItems:"center",justifyContent:"center",
+      padding:"0 72px",pointerEvents:"none",opacity
+    }}>
+      <div style={{
+        width:"100%",color:"#FFFFFF",textAlign:"center",
+        fontFamily:'Arial, "Noto Sans", "Noto Color Emoji", sans-serif',
+        fontSize:68,fontWeight:800,lineHeight:1.26,
+        letterSpacing:"-0.8px",
+        textShadow:"0 3px 5px rgba(0,0,0,0.85), 0 0 16px rgba(0,0,0,0.55)"
+      }}>
+        <div>¿Venías a dar lecciones?</div>
+        <div style={{marginTop:16}}>Pues hoy te toca aprender. 😏</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const YoDabaClaseShort2:React.FC=()=>(
   <AbsoluteFill style={{backgroundColor:"#16070d"}}>
     {scenes.map((scene,i)=>(
@@ -44,5 +69,8 @@ export const YoDabaClaseShort2:React.FC=()=>(
         <SceneLayer scene={scene} first={i===0}/>
       </Sequence>
     ))}
+    <Sequence from={30} durationInFrames={270} layout="none">
+      <ApprovedHook/>
+    </Sequence>
   </AbsoluteFill>
 );
