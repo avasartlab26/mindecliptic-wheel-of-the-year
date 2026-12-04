@@ -43,20 +43,33 @@ const ApprovedHook:React.FC=()=>{
     extrapolateLeft:"clamp",extrapolateRight:"clamp",
     easing:Easing.inOut(Easing.cubic),
   });
+  const ornament:React.CSSProperties={height:3,width:150,background:"linear-gradient(90deg, transparent, #E9BC67 55%, transparent)"};
   return (
     <AbsoluteFill style={{
       display:"flex",alignItems:"center",justifyContent:"center",
-      padding:"0 38px",pointerEvents:"none",opacity
+      padding:"0 37px",pointerEvents:"none",opacity
     }}>
       <div style={{
-        width:"100%",color:"#FFFFFF",textAlign:"center",
-        fontFamily:'Arial, "Noto Sans", "Noto Color Emoji", sans-serif',
-        fontSize:60,fontWeight:800,lineHeight:1.26,
-        letterSpacing:"-0.8px",
-        textShadow:"0 3px 5px rgba(0,0,0,0.85), 0 0 16px rgba(0,0,0,0.55)"
+        boxSizing:"border-box",width:"100%",maxWidth:1006,
+        padding:"38px 23px 42px",borderRadius:43,
+        background:"linear-gradient(120deg, rgba(42,1,10,0.96) 0%, rgba(84,4,22,0.94) 47%, rgba(40,1,9,0.96) 100%)",
+        border:"3px solid #E5B75D",
+        boxShadow:"0 18px 65px rgba(0,0,0,0.55), inset 0 0 0 2px rgba(255,230,167,0.22)",
+        color:"#FFF1D1",textAlign:"center",
+        fontFamily:'Georgia, "Noto Serif", "Times New Roman", serif',
       }}>
-        <div style={{whiteSpace:"nowrap"}}>¿Venías a dar lecciones?</div>
-        <div style={{marginTop:16,whiteSpace:"nowrap"}}>Pues hoy te toca aprender. 😏</div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginBottom:15,color:"#E7B856",fontSize:31,lineHeight:1}}>
+          <span style={ornament}/><span>✦</span><span style={ornament}/>
+        </div>
+        <div style={{fontWeight:700,fontSize:66,lineHeight:1.26,letterSpacing:"-1.6px",whiteSpace:"nowrap",textShadow:"0 3px 4px rgba(18,0,0,0.50)"}}>
+          ¿Venías a dar lecciones?
+        </div>
+        <div style={{fontWeight:700,fontSize:63,lineHeight:1.3,letterSpacing:"-1.2px",whiteSpace:"nowrap",marginTop:16,textShadow:"0 3px 4px rgba(18,0,0,0.50)"}}>
+          Pues hoy te toca aprender. 😏
+        </div>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:12,marginTop:18,color:"#E7B856",fontSize:26,lineHeight:1}}>
+          <span style={ornament}/><span>◆</span><span style={ornament}/>
+        </div>
       </div>
     </AbsoluteFill>
   );
