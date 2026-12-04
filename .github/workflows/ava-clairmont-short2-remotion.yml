@@ -1,0 +1,70 @@
+name: Ava Clairmont - Yo Daba Clase Short 2 - Remotion render
+on:
+  push:
+    branches:
+      - production/ava-clairmont-yo-daba-clase-short2-remotion-20261204
+    paths:
+      - ".github/workflows/ava-clairmont-short2-remotion.yml"
+      - "ava-clairmont/yo-daba-clase-short2/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ava-clairmont/yo-daba-clase-short2
+    steps:
+      - name: Checkout isolated video branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install system media utilities
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Fetch four already generated HeyGen scene videos
+        shell: bash
+        env:
+          SCENE_1: https://resource2.heygen.ai/videos/caa62fc65518455089da3e5988c14526/caa62fc65518455089da3e5988c14526/01a2425f-d594-7ee1-8b7c-955fec0e0cb6.mp4
+          SCENE_2: https://resource2.heygen.ai/videos/caa62fc65518455089da3e5988c14526/caa62fc65518455089da3e5988c14526/01a2425f-dd53-75f4-85df-92b9c7360411.mp4
+          SCENE_3: https://resource2.heygen.ai/videos/caa62fc65518455089da3e5988c14526/caa62fc65518455089da3e5988c14526/01a2425f-e9be-713f-bbbd-0a64bb1ee7c7.mp4
+          SCENE_4: https://resource2.heygen.ai/videos/caa62fc65518455089da3e5988c14526/caa62fc65518455089da3e5988c14526/01a24260-08b8-716d-a4d3-fa3870fa45ba.mp4
+        run: |
+          set -euo pipefail
+          mkdir -p public out qa
+          curl --retry 4 --retry-all-errors --location --fail --silent --show-error "$SCENE_1" -o public/opening.mp4
+          curl --retry 4 --retry-all-errors --location --fail --silent --show-error "$SCENE_2" -o public/studio.mp4
+          curl --retry 4 --retry-all-errors --location --fail --silent --show-error "$SCENE_3" -o public/night.mp4
+          curl --retry 4 --retry-all-errors --location --fail --silent --show-error "$SCENE_4" -o public/fan.mp4
+          for f in public/*.mp4; do test "$(stat -c %s "$f")" -gt 100000 || exit 1; ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"; done
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium for rendering
+        run: npx remotion browser ensure
+      - name: Render cinematic short via Remotion
+        run: npm run render
+      - name: Verify the finished video and create review storyboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          VIDEO=out/YO_DABA_CLASE_Short2_Remotion_15s.mp4
+          ffprobe -v error -show_format -show_streams -of json "$VIDEO" > qa/ffprobe.json
+          actual="$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$VIDEO")"
+          python3 -c 'import sys; d=float(sys.argv[1]); assert 14.95 <= d <= 15.05, f"incorrect duration {d}"' "$actual"
+          if ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$VIDEO" | grep -q audio; then echo 'ERROR: unexpected audio stream'; exit 2; fi
+          for second in 1.0 3.2 6.8 9.0 11.8 14.6; do ffmpeg -y -v error -ss "$second" -i "$VIDEO" -frames:v 1 "qa/frame-${second}.jpg"; done
+          ls -lh "$VIDEO" qa/*
+      - name: Upload final silent MP4 and verification artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AvaClairmont-YoDabaClase-Short2-Remotion-15s
+          path: |
+            ava-clairmont/yo-daba-clase-short2/out/YO_DABA_CLASE_Short2_Remotion_15s.mp4
+            ava-clairmont/yo-daba-clase-short2/qa/
+          if-no-files-found: error
+          retention-days: 14
