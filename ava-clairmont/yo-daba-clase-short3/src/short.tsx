@@ -37,7 +37,7 @@ const Plaque:React.FC=()=>{
       }}>
         <GoldMotif/>
         <div style={{
-          fontSize:82,fontWeight:700,lineHeight:1.13,letterSpacing:"-1.6px",
+          fontSize:76,fontWeight:700,lineHeight:1.13,letterSpacing:"-1.6px",
           whiteSpace:"nowrap",marginTop:20,
           textShadow:"0 3px 4px rgba(0,0,0,0.46)"
         }}>Donde tú estudiabas,</div>
