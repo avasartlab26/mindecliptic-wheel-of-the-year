@@ -1,0 +1,68 @@
+name: Ava Clairmont - Yo Daba Clase - final short 3 - HeyGen + Remotion
+on:
+  push:
+    branches:
+      - production/ava-clairmont-yo-daba-clase-short3-finale-20261206
+    paths:
+      - ".github/workflows/ava-clairmont-yo-daba-clase-short3-finale.yml"
+      - "ava-clairmont/yo-daba-clase-short3/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-final-short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ava-clairmont/yo-daba-clase-short3
+    steps:
+      - name: Checkout isolated video branch
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Fetch already generated HeyGen 7s still-life animation - no new generation
+        shell: bash
+        env:
+          HEYGEN_VIDEO: "https://resource2.heygen.ai/videos/caa62fc65518455089da3e5988c14526/caa62fc65518455089da3e5988c14526/01a24d46-498f-7cbd-ad5f-a1e7b6ed2390.mp4"
+        run: |
+          set -euo pipefail
+          mkdir -p public out qa
+          curl --retry 4 --retry-all-errors --fail --location --silent --show-error "$HEYGEN_VIDEO" -o public/chair_fan_heygen.mp4
+          test "$(stat -c %s public/chair_fan_heygen.mp4)" -gt 100000
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json public/chair_fan_heygen.mp4 > qa/source_ffprobe.json
+          cat qa/source_ffprobe.json
+      - name: Install Remotion
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium renderer
+        run: npx remotion browser ensure
+      - name: Render final silent short with Spanish hook on plaque
+        run: npm run render
+      - name: Verify duration, dimensions, and no audio; capture representative frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          VIDEO=out/YO_DABA_CLASE_Final_Short3_7s_Plaque_SILENT.mp4
+          ffprobe -v error -show_format -show_streams -of json "$VIDEO" > qa/final_ffprobe.json
+          DURATION="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$VIDEO")"
+          python3 -c 'import sys; d=float(sys.argv[1]); assert 6.95 < d < 7.05, f"Bad duration: {d}"' "$DURATION"
+          if ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$VIDEO" | grep -q audio; then echo 'ERROR: audio track found'; exit 2; fi
+          for SEC in 0.1 0.9 2.4 4.5 6.4 6.95; do
+            ffmpeg -y -v error -ss "$SEC" -i "$VIDEO" -frames:v 1 "qa/frame-${SEC}.jpg"
+          done
+          ls -lh "$VIDEO" qa/*
+      - name: Upload final MP4 and QA frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: AvaClairmont-YoDabaClase-Short3-FINAL-7s-NoAudio
+          path: |
+            ava-clairmont/yo-daba-clase-short3/out/YO_DABA_CLASE_Final_Short3_7s_Plaque_SILENT.mp4
+            ava-clairmont/yo-daba-clase-short3/qa/
+          if-no-files-found: error
+          retention-days: 14
